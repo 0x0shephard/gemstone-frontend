@@ -149,6 +149,7 @@ export function staffNavigation(access?: OperationsAccess | null): NavItem[] {
   }
   if (capabilities.has('admin.read')) {
     items.push(staffRoute('Operations admin', 'Admin', '/verify', 'OP'));
+    items.push(staffRoute('Analytics', 'Stats', '/analytics', 'AN'));
   }
   if (capabilities.has('admin.correct')) {
     items.push(staffRoute('Promotions', 'Promos', '/promotions', 'PR'));
@@ -186,9 +187,15 @@ export const primaryMobileItems = [
 export function groupForPath(pathname: string): string {
   if (pathname.startsWith('/gem/')) return 'Discover';
   if (
-    ['/gemlab', '/bank', '/custodian', '/verify', '/promotions', '/token-pictures'].includes(
-      pathname,
-    )
+    [
+      '/gemlab',
+      '/bank',
+      '/custodian',
+      '/verify',
+      '/promotions',
+      '/token-pictures',
+      '/analytics',
+    ].includes(pathname)
   )
     return 'Operations';
   return (

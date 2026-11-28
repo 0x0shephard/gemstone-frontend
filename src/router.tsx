@@ -28,6 +28,7 @@ const GiftCodeEntryPage = lazyRoute(() => import('@/pages/GiftCodeEntryPage'));
 const PromoClaimPage = lazyRoute(() => import('@/pages/PromoClaimPage'));
 const PromotionsPage = lazyRoute(() => import('@/pages/PromotionsPage'));
 const TokenPicturesPage = lazyRoute(() => import('@/pages/TokenPicturesPage'));
+const AnalyticsPage = lazyRoute(() => import('@/pages/AnalyticsPage'));
 const CanvaCallbackPage = lazyRoute(() => import('@/pages/CanvaCallbackPage'));
 const NotFoundPage = lazyRoute(() => import('@/pages/NotFoundPage'));
 
@@ -65,6 +66,7 @@ export const router = createBrowserRouter([
       { path: '/custodian', element: route(<CustodianPage />) },
       { path: '/promotions', element: route(<PromotionsPage />) },
       { path: '/token-pictures', element: route(<TokenPicturesPage />) },
+      { path: '/analytics', element: route(<AnalyticsPage />) },
       // Deliberately absent from navigation. Non-members are shown the same
       // "not found" the API returns rather than a sign-in prompt.
       { path: '/verify', element: route(<VerifyPage />) },

@@ -26,6 +26,7 @@ describe('staff navigation disclosure', () => {
     expect(staffNavigation(access(['bank.receive', 'admin.read'])).map((item) => item.to)).toEqual([
       '/bank',
       '/verify',
+      '/analytics',
     ]);
   });
 });

@@ -14,10 +14,9 @@ type PostHog = (typeof import('posthog-js'))['default'];
 let sentry: Promise<Sentry | undefined> | undefined;
 let posthog: Promise<PostHog | undefined> | undefined;
 
+/** Account id only. Emails and names are never sent (see ConsentBanner). */
 type AnalyticsIdentity = {
   distinctId: string;
-  email?: string;
-  name?: string;
 };
 
 let analyticsIdentity: AnalyticsIdentity | undefined;
@@ -87,8 +86,8 @@ function scrub(value: unknown, key = ''): unknown {
 
 function applyAnalyticsIdentity(client: PostHog) {
   if (!analyticsIdentity || appliedIdentityId === analyticsIdentity.distinctId) return;
-  const { distinctId, ...personProperties } = analyticsIdentity;
-  client.identify(distinctId, personProperties);
+  const { distinctId } = analyticsIdentity;
+  client.identify(distinctId);
   appliedIdentityId = distinctId;
 }
 
@@ -142,6 +141,9 @@ export function initializeTelemetry() {
         // Pageviews are sent by `capturePageView` after each navigation, with a cleaned address.
         capture_pageview: false,
         capture_pageleave: false,
+        // Screens show emails and wallet addresses, which the banner promises are
+        // never sent. Enforced here so the project's replay switch cannot turn it on.
+        disable_session_recording: true,
         // Report errors that escape application handling; console errors remain out of scope.
         capture_exceptions: {
           capture_unhandled_errors: true,

@@ -38,6 +38,10 @@ export const PAGE_META: Record<string, { title: string; subtitle: string }> = {
     subtitle: 'Promotional codes, their token pools and who claimed them',
   },
   '/claim': { title: 'Claim a stone', subtitle: 'Redeem a promotional code' },
+  '/analytics': {
+    title: 'Analytics',
+    subtitle: 'Website traffic, sign-ups and claims',
+  },
   '/token-pictures': {
     title: 'Token pictures',
     subtitle: 'Replace the photo of a minted stone everywhere it is shown',
@@ -57,6 +61,7 @@ export const OPS_ROUTE_CAPABILITY: Readonly<Record<string, OperationsCapability>
   '/custodian': 'custodian.fulfill',
   '/promotions': 'admin.correct',
   '/token-pictures': 'admin.correct',
+  '/analytics': 'admin.read',
 };
 
 /** Whether the viewer may see an operations route: known yes, known no, or not yet known. */
