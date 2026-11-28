@@ -208,13 +208,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (identifiedAnalyticsUserId.current === user.id) return;
     // A direct account change does not necessarily pass through an anonymous state.
     if (identifiedAnalyticsUserId.current) resetAnalyticsUser();
-    identifyAnalyticsUser({
-      distinctId: user.id,
-      ...(user.email ? { email: user.email } : {}),
-      ...(typeof user.user_metadata.full_name === 'string'
-        ? { name: user.user_metadata.full_name }
-        : {}),
-    });
+    // The account id only: the consent banner promises emails are never sent.
+    identifyAnalyticsUser({ distinctId: user.id });
     identifiedAnalyticsUserId.current = user.id;
   }, [user]);
 
