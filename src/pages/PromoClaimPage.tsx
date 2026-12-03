@@ -28,7 +28,10 @@ import {
  */
 export default function PromoClaimPage() {
   const [params, setParams] = useSearchParams();
-  const code = (params.get('code') ?? '').trim();
+  // `kit` holds a collector kit's secret code; `code` a public promo code.
+  const kitParam = params.get('kit');
+  const code = (kitParam ?? params.get('code') ?? '').trim();
+  const param = kitParam !== null ? 'kit' : 'code';
   const [promo, setPromo] = useState<PromoSummary | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [result, setResult] = useState<PromoClaimResult | null>(null);
@@ -46,16 +49,23 @@ export default function PromoClaimPage() {
 
   useEffect(load, [load]);
 
-  const report = useClaimFunnel('promo', promo?.code, Boolean(promo));
+  const isKit = promo?.kind === 'kit';
+  // A kit's code is a bearer secret: kits are measured as gifts, without it.
+  const report = useClaimFunnel(
+    isKit ? 'gift' : 'promo',
+    isKit ? undefined : (promo?.code ?? undefined),
+    Boolean(promo),
+  );
   const claim = useCallback(async () => {
     if (!promo) return;
-    const claimed = await claimPromo(promo.code);
+    const claimed = await claimPromo(code);
     report('completed', claimed.state);
     setResult(claimed);
-  }, [promo, report]);
+  }, [promo, code, report]);
 
   if (!code || loadError) {
-    return <CodeEntry error={loadError} onCode={(next) => setParams({ code: next })} />;
+    // Typed codes may be kit secrets, so they go in `kit` (kept from the pixel).
+    return <CodeEntry error={loadError} onCode={(next) => setParams({ kit: next })} />;
   }
   if (!promo) return <Skeleton className="mx-auto h-[420px] max-w-[720px]" />;
 
@@ -67,24 +77,38 @@ export default function PromoClaimPage() {
       ) : promo.state === 'open' ? (
         <ClaimSteps
           returnTo={withUtm(
-            `${window.location.origin}/claim?code=${encodeURIComponent(promo.code)}`,
+            `${window.location.origin}/claim?${param}=${encodeURIComponent(code)}`,
             campaignTags(),
           )}
-          emailHint="Sign in with your email address. Each email, account and wallet can claim one stone with this code."
+          emailHint={
+            isKit
+              ? 'Sign in with your email address to receive your gemstone. Each kit can be claimed once.'
+              : 'Sign in with your email address. Each email, account and wallet can claim one stone with this code.'
+          }
           claimHint="Digital Carat transfers the token from escrow to your wallet. There is nothing to pay, and it appears in your portfolio once the transfer confirms."
-          claimLabel="Claim my free stone"
+          claimLabel={isKit ? 'Claim my gemstone' : 'Claim my free stone'}
           onClaim={claim}
           onProgress={report}
         />
       ) : (
         <Card className="dc-facet-border p-6">
           <StatusBadge tone="neutral" dot>
-            {promo.state === 'sold_out' ? 'All stones claimed' : 'Promotion ended'}
+            {isKit
+              ? promo.state === 'sold_out'
+                ? 'Already claimed'
+                : 'Kit not available'
+              : promo.state === 'sold_out'
+                ? 'All stones claimed'
+                : 'Promotion ended'}
           </StatusBadge>
           <p className="mt-3 text-[13px] leading-relaxed text-ink-muted">
-            {promo.state === 'sold_out'
-              ? 'Every stone in this promotion has been claimed.'
-              : 'This code is no longer active.'}{' '}
+            {isKit
+              ? promo.state === 'sold_out'
+                ? 'The gemstone in this kit has already been claimed. If that was not you, contact Digital Carat.'
+                : 'This kit is not active. Contact Digital Carat if you believe this is a mistake.'
+              : promo.state === 'sold_out'
+                ? 'Every stone in this promotion has been claimed.'
+                : 'This code is no longer active.'}{' '}
             You can still browse the{' '}
             <Link to="/marketplace" className="text-emerald hover:underline">
               marketplace
@@ -135,12 +159,14 @@ function PromoHeader({ promo, gemId }: { promo: PromoSummary; gemId: string | nu
     <Card className="dc-facet-border overflow-hidden p-0">
       <div className="dc-dot-grid border-b border-line/[0.07] px-6 py-5">
         <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-atelier">
-          Digital Carat · code {promo.code}
+          {promo.kind === 'kit'
+            ? 'Digital Carat · collector kit'
+            : `Digital Carat · code ${promo.code}`}
         </p>
         <h1 className="mt-1.5 font-display text-[26px] font-medium tracking-[-0.03em] text-ink">
           {promo.title}
         </h1>
-        {promo.state === 'open' && (
+        {promo.kind !== 'kit' && promo.state === 'open' && (
           <p className="mt-1 text-[13px] text-ink-muted">
             {promo.remaining} {promo.remaining === 1 ? 'stone' : 'stones'} left
           </p>

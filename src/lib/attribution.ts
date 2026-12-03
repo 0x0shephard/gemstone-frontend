@@ -55,6 +55,8 @@ export function sanitizeUrl(url: string, origin: string): string {
 export function pageIsShareable(location: { pathname: string; search: string; hash: string }) {
   if (/^\/gift\/[^/]+/.test(location.pathname)) return false;
   if (location.pathname.startsWith('/canva/')) return false;
+  // A collector kit's claim link carries its secret code.
+  if (new URLSearchParams(location.search).has('kit')) return false;
   return !/(access_token|refresh_token|token_hash|provider_token|error_description)=/.test(
     `${location.search}${location.hash}`,
   );
