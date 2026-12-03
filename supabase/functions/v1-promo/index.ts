@@ -3,11 +3,16 @@ import { adminClient, audit, requireUser } from '../_shared/auth.ts';
 import { safeErrorMessage } from '../_shared/errors.ts';
 import { json, preflight } from '../_shared/cors.ts';
 import { assertOperatorChain, dgeNftAbi, dgeNftAddress, operatorChain } from '../_shared/chain.ts';
-import { generateGiftCode, hashGiftCode } from '../_shared/gift.ts';
+import { formatGiftCode, generateGiftCode, hashGiftCode } from '../_shared/gift.ts';
 import { requireProtocolDeployment } from '../_shared/deployment.ts';
 import { assertNoLegacySepoliaFallback } from '../_shared/legacySepoliaEnv.ts';
 import { MissingCapabilityError, operationalMembership } from '../_shared/operations.ts';
-import { claimWalletMismatch, normalizePromoCode, promoErrorMessage } from '../_shared/promo.ts';
+import {
+  claimWalletMismatch,
+  kitCodeHash,
+  normalizePromoCode,
+  promoErrorMessage,
+} from '../_shared/promo.ts';
 
 /**
  * Promotional claims (FIRST100): one pooled token per new collector.
@@ -34,7 +39,9 @@ type Admin = ReturnType<typeof adminClient>;
 
 interface Campaign {
   id: string;
-  code: string;
+  /** Public promo code; null for a collector kit, whose code is a stored hash. */
+  code: string | null;
+  kind: 'promo' | 'kit';
   title: string;
   message: string | null;
   max_claims: number;
@@ -42,15 +49,26 @@ interface Campaign {
   created_at: string;
 }
 
+const CAMPAIGN_FIELDS = 'id,code,kind,title,message,max_claims,active,created_at';
+
+/** A public promo code by its text, or a collector kit by the hash of its secret code. */
 async function campaignByCode(admin: Admin, deploymentId: string, code: string) {
   const { data, error } = await admin
     .from('promo_campaigns')
-    .select('id,code,title,message,max_claims,active,created_at')
+    .select(CAMPAIGN_FIELDS)
     .eq('deployment_id', deploymentId)
     .eq('code', code)
     .maybeSingle();
   if (error) throw error;
-  return (data as Campaign | null) ?? null;
+  if (data) return data as Campaign;
+  const { data: kit, error: kitError } = await admin
+    .from('promo_campaigns')
+    .select(CAMPAIGN_FIELDS)
+    .eq('deployment_id', deploymentId)
+    .eq('code_hash', await kitCodeHash(code))
+    .maybeSingle();
+  if (kitError) throw kitError;
+  return (kit as Campaign | null) ?? null;
 }
 
 /** Pool size, claims, and the first unclaimed token's gem for a preview. */
@@ -135,7 +153,9 @@ Deno.serve(async (request) => {
       if (!campaign) return json({ error: 'That code is not valid' }, 404);
       const stats = await campaignStats(admin, deployment.id, campaign);
       const summary = {
-        code: campaign.code,
+        // A kit's code is a secret the caller already holds; never echo it.
+        code: campaign.kind === 'kit' ? null : campaign.code,
+        kind: campaign.kind,
         title: campaign.title,
         message: campaign.message,
         state: campaignState(campaign, stats.remaining),
@@ -247,7 +267,7 @@ Deno.serve(async (request) => {
     if (action === 'admin_list') {
       const { data, error } = await admin
         .from('promo_campaigns')
-        .select('id,code,title,message,max_claims,active,created_at')
+        .select(CAMPAIGN_FIELDS)
         .eq('deployment_id', deployment.id)
         .order('created_at', { ascending: false });
       if (error) throw error;
@@ -314,10 +334,43 @@ Deno.serve(async (request) => {
       return json({ campaign: data }, 201);
     }
 
+    if (action === 'admin_create_kit') {
+      const title = String(body.title ?? '').trim();
+      if (!title || title.length > 120) {
+        return json({ error: 'A title of up to 120 characters is required' }, 400);
+      }
+      const message = String(body.message ?? '').trim() || null;
+      if (message && message.length > 500) {
+        return json({ error: 'The message is limited to 500 characters' }, 400);
+      }
+      // Gift-card alphabet and length: 16 characters, no look-alikes.
+      const secret = generateGiftCode();
+      const { data, error } = await admin
+        .from('promo_campaigns')
+        .insert({
+          deployment_id: deployment.id,
+          kind: 'kit',
+          code: null,
+          code_hash: await kitCodeHash(normalizePromoCode(secret)!),
+          title,
+          message,
+          max_claims: 1,
+          created_by: user.id,
+        })
+        .select('id')
+        .single();
+      if (error) throw error;
+      await audit(user.id, 'kit.created', 'promo_campaign', data.id, {
+        organizationId: membership.organizationId,
+      });
+      // The only time the code exists in clear: print it now.
+      return json({ campaign: { id: data.id }, code: formatGiftCode(secret) }, 201);
+    }
+
     const campaignId = String(body.campaignId ?? '');
     const { data: campaign } = await admin
       .from('promo_campaigns')
-      .select('id,code')
+      .select('id,code,kind')
       .eq('deployment_id', deployment.id)
       .eq('id', campaignId)
       .maybeSingle();
@@ -340,6 +393,31 @@ Deno.serve(async (request) => {
       return json({ ok: true });
     }
 
+    if (action === 'admin_withdraw_kit') {
+      if (campaign.kind !== 'kit')
+        return json({ error: 'Only a collector kit can be withdrawn' }, 400);
+      const { data: claim } = await admin
+        .from('promo_claims')
+        .select('id')
+        .eq('campaign_id', campaign.id)
+        .maybeSingle();
+      if (claim) return json({ error: 'This kit has already been claimed' }, 409);
+      // Close it first, so no claim can start, then release its stone for reuse.
+      const { error: closeError } = await admin
+        .from('promo_campaigns')
+        .update({ active: false })
+        .eq('id', campaign.id);
+      if (closeError) throw closeError;
+      const { error: releaseError } = await admin
+        .from('promo_pool')
+        .delete()
+        .eq('deployment_id', deployment.id)
+        .eq('campaign_id', campaign.id);
+      if (releaseError) throw releaseError;
+      await audit(user.id, 'kit.withdrawn', 'promo_campaign', campaign.id, {});
+      return json({ ok: true });
+    }
+
     if (action === 'admin_add_tokens') {
       const depositedFrom = String(body.depositedFrom ?? '');
       if (!isAddress(depositedFrom))
@@ -350,6 +428,16 @@ Deno.serve(async (request) => {
       );
       if (tokenIds.length === 0 || tokenIds.length > MAX_TOKENS_PER_CALL) {
         return json({ error: `Send between 1 and ${MAX_TOKENS_PER_CALL} token numbers` }, 400);
+      }
+      if (campaign.kind === 'kit') {
+        const { count } = await admin
+          .from('promo_pool')
+          .select('campaign_id', { count: 'exact', head: true })
+          .eq('deployment_id', deployment.id)
+          .eq('campaign_id', campaign.id);
+        if (tokenIds.length !== 1 || (count ?? 0) > 0) {
+          return json({ error: 'A collector kit holds exactly one stone' }, 400);
+        }
       }
 
       assertNoLegacySepoliaFallback();

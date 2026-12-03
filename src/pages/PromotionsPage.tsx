@@ -14,6 +14,7 @@ import { shortenAddress } from '@/lib/format';
 import { gemLabel, gemTokenLabel, parseGemNumbers, resolveGemTokens } from '@/lib/gemNumbers';
 import { qrMatrix } from '@/lib/qr';
 import { dataService, tokenIdForGem } from '@/services';
+import { CollectorKits } from '@/components/promo/CollectorKits';
 import {
   addPromotionTokens,
   createPromotion,
@@ -51,6 +52,7 @@ function Promotions() {
   }
 
   const view = query.data;
+  const promos = view.campaigns.filter((campaign) => campaign.kind !== 'kit');
   return (
     <div className="space-y-6">
       <header>
@@ -65,15 +67,15 @@ function Promotions() {
         </p>
       </header>
 
-      {view.campaigns.length === 0 ? (
+      {promos.length === 0 ? (
         <EmptyState title="No promotions yet" hint="Create the first code below." />
       ) : (
-        view.campaigns.map((campaign) => (
-          <CampaignCard key={campaign.id} campaign={campaign} view={view} />
-        ))
+        promos.map((campaign) => <CampaignCard key={campaign.id} campaign={campaign} view={view} />)
       )}
 
       <CreateCampaign />
+
+      <CollectorKits view={view} />
     </div>
   );
 }
@@ -89,7 +91,9 @@ function CampaignCard({ campaign, view }: { campaign: PromoCampaign; view: Promo
   const claims = view.claims.filter((row) => row.campaign_id === campaign.id);
   // Claims record only the token; its gem was captured when the token was pooled.
   const gemByToken = new Map(view.pool.map((row) => [row.token_id, row.gem_id]));
-  const link = promoClaimUrl(campaign.code);
+  // Only public promo codes reach this card; kits are listed under Collector kits.
+  const code = campaign.code ?? '';
+  const link = promoClaimUrl(code);
 
   return (
     <Card className="space-y-5 p-5">
@@ -124,7 +128,7 @@ function CampaignCard({ campaign, view }: { campaign: PromoCampaign; view: Promo
       </div>
 
       <div className="grid gap-5 md:grid-cols-[200px_minmax(0,1fr)]">
-        <QrBlock code={campaign.code} link={link} />
+        <QrBlock code={code} link={link} />
         <AddTokens campaignId={campaign.id} operatorWallet={view.operatorWallet as Address} />
       </div>
 

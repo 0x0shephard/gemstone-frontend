@@ -67,6 +67,9 @@ describe('pageIsShareable', () => {
   it('refuses pages that can carry a secret', () => {
     expect(pageIsShareable({ pathname: '/claim', search: '?code=FIRST100', hash: '' })).toBe(true);
     expect(pageIsShareable({ pathname: '/gift/ABCD', search: '', hash: '' })).toBe(false);
+    expect(
+      pageIsShareable({ pathname: '/claim', search: '?kit=ABCD-EFGH-JKMN-PQRS', hash: '' }),
+    ).toBe(false);
     expect(pageIsShareable({ pathname: '/claim', search: '', hash: '#access_token=x' })).toBe(
       false,
     );

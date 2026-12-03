@@ -40,3 +40,15 @@ describe('claim wallet binding', () => {
     );
   });
 });
+
+describe('collector kit codes', () => {
+  it('hashes a code however it was typed, and never to the code itself', async () => {
+    const { kitCodeHash } = await import('./promo');
+    const typed = normalizePromoCode('ab12-cd34-ef56-gh78')!;
+    const hash = await kitCodeHash(typed);
+    expect(hash).toMatch(/^[0-9a-f]{64}$/);
+    expect(hash).toBe(await kitCodeHash(normalizePromoCode('AB12CD34EF56GH78')!));
+    expect(hash).not.toContain(typed.toLowerCase());
+    expect(await kitCodeHash('FIRST100')).not.toBe(hash);
+  });
+});

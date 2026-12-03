@@ -3,8 +3,12 @@ import type { GiftCardState } from './gift';
 
 export type PromoState = 'open' | 'sold_out' | 'closed';
 
+export type CampaignKind = 'promo' | 'kit';
+
 export interface PromoSummary {
-  code: string;
+  /** The public promo code; null for a collector kit, whose code stays secret. */
+  code: string | null;
+  kind: CampaignKind;
   title: string;
   message: string | null;
   state: PromoState;
@@ -23,7 +27,8 @@ export interface PromoClaimResult {
 
 export interface PromoCampaign {
   id: string;
-  code: string;
+  code: string | null;
+  kind: CampaignKind;
   title: string;
   message: string | null;
   max_claims: number;
@@ -89,4 +94,25 @@ export function addPromotionTokens(input: {
 /** The public claim link a QR code points at. */
 export function promoClaimUrl(code: string, origin = window.location.origin): string {
   return `${origin}/claim?code=${encodeURIComponent(code)}`;
+}
+
+/** Creates a collector kit. The secret code is returned once, here, and never again. */
+export function createCollectorKit(input: {
+  title: string;
+  message?: string;
+}): Promise<{ campaign: { id: string }; code: string }> {
+  return invokeEdgeFunction('v1-promo', { action: 'admin_create_kit', ...input });
+}
+
+/** Closes an unclaimed kit and releases its stone for reuse. */
+export function withdrawCollectorKit(campaignId: string): Promise<{ ok: true }> {
+  return invokeEdgeFunction('v1-promo', { action: 'admin_withdraw_kit', campaignId });
+}
+
+/**
+ * Where a kit's QR code points. `kit` rather than `code`, so pages holding a
+ * secret kit code are kept from the ad pixel (see attribution.ts).
+ */
+export function kitClaimUrl(code: string, origin = window.location.origin): string {
+  return `${origin}/claim?kit=${encodeURIComponent(code)}`;
 }

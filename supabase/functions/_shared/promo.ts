@@ -43,3 +43,16 @@ export function claimWalletMismatch(recordedWallet: string, currentWallet: strin
   const short = `${recordedWallet.slice(0, 6)}…${recordedWallet.slice(-4)}`;
   return `This claim was made for wallet ${short}. Make it your primary wallet again to receive the stone.`;
 }
+
+/**
+ * Hash under which a collector kit's secret code is stored. Takes the code as
+ * `normalizePromoCode` returns it, so dashes and case typed by the recipient
+ * do not matter. Domain-separated from gift-card code hashes.
+ */
+export async function kitCodeHash(normalizedCode: string): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(`dc-kit:${normalizedCode}`),
+  );
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
