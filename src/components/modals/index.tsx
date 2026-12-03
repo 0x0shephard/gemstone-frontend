@@ -40,6 +40,7 @@ import {
   type RedemptionWorkflow,
 } from '@/services/offchain/redemptions';
 import { RedemptionReceipt } from '@/components/redemption/RedemptionReceipt';
+import { ReferralCodeField } from '@/components/rewards/ReferralCodeField';
 import {
   clearOperationIdempotencyKey,
   markRedemptionOnchainRequested,
@@ -161,6 +162,7 @@ export function BidModal({ gem, open, onClose }: BaseModalProps) {
           <SummaryRow label="Total escrowed" value={fmtUsd(total)} />
         </div>
       )}
+      <ReferralCodeField gemId={gem.gemId} />
       <ApprovalNote asset={asset} />
       <TxButton
         block

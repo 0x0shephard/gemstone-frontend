@@ -42,6 +42,12 @@ verify_jwt = false
 [functions.v1-appraisal-matrix]
 verify_jwt = false
 
+[functions.v1-rewards]
+verify_jwt = false
+
+[functions.v1-rewards-sweep]
+verify_jwt = false
+
 [functions.v1-analytics]
 verify_jwt = false
 

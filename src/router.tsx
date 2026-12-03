@@ -25,6 +25,7 @@ const AboutPage = lazyRoute(() => import('@/pages/AboutPage'));
 const OpenSeaBuyersPage = lazyRoute(() => import('@/pages/OpenSeaBuyersPage'));
 const GiftClaimPage = lazyRoute(() => import('@/pages/GiftClaimPage'));
 const GiftCodeEntryPage = lazyRoute(() => import('@/pages/GiftCodeEntryPage'));
+const RewardsPage = lazyRoute(() => import('@/pages/RewardsPage'));
 const PromoClaimPage = lazyRoute(() => import('@/pages/PromoClaimPage'));
 const PromotionsPage = lazyRoute(() => import('@/pages/PromotionsPage'));
 const TokenPicturesPage = lazyRoute(() => import('@/pages/TokenPicturesPage'));
@@ -60,6 +61,7 @@ export const router = createBrowserRouter([
       { path: '/swaps', element: route(<SwapsPage />) },
       { path: '/redeem', element: route(<RedeemPage />) },
       { path: '/profile', element: route(<ProfilePage />) },
+      { path: '/rewards', element: route(<RewardsPage />) },
       { path: '/seller', element: route(<SellerPage />) },
       { path: '/gemlab', element: route(<GemLabPage />) },
       { path: '/bank', element: route(<BankPage />) },
