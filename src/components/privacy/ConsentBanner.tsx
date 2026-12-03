@@ -16,11 +16,17 @@ export function ConsentBanner() {
   const decided = useSyncExternalStore(subscribe, analyticsConsentDecided, () => true);
   if (decided || !analyticsConfigured()) return null;
 
+  /*
+   * On phones the bottom navigation (MobileDock, z-40) occupies the last ~74px
+   * and sat on top of these buttons, so the choice could never be made and the
+   * banner came back on every page. Below md it now sits above the dock, at the
+   * same offset as the dock's "More" sheet, and one layer higher.
+   */
   return (
     <div
       role="region"
       aria-label="Analytics consent"
-      className="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-[560px] animate-dcslideup rounded-[4px] border border-line/[0.12] bg-elevated p-4 shadow-[0_24px_80px_rgba(0,0,0,.45)] sm:bottom-5"
+      className="fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[45] mx-auto max-w-[560px] animate-dcslideup rounded-[4px] border border-line/[0.12] bg-elevated p-4 shadow-[0_24px_80px_rgba(0,0,0,.45)] md:bottom-5"
     >
       <p className="text-[13px] font-medium text-ink">Help us improve Digital Carat</p>
       <p className="mt-1 text-[12px] leading-relaxed text-ink-muted">
