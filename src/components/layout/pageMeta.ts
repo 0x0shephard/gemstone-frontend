@@ -46,6 +46,10 @@ export const PAGE_META: Record<string, { title: string; subtitle: string }> = {
     title: 'Token pictures',
     subtitle: 'Replace the photo of a minted stone everywhere it is shown',
   },
+  '/rewards': {
+    title: 'Rewards',
+    subtitle: 'Referral codes from your auction wins, and what they have earned',
+  },
   '/about': { title: 'About Digital Carat', subtitle: 'The vault for tokenized gemstones' },
   '/opensea': { title: 'Bought on OpenSea?', subtitle: 'Your token is a real gemstone' },
 };
