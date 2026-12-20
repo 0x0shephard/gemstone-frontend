@@ -120,7 +120,10 @@ describe('one door to MetaMask', () => {
     const offered = groups.flatMap((group) => group.kinds);
     expect(offered).not.toContain('injected');
     expect(groups[0].kinds[0]).toBe('metaMask');
-    expect(offered).not.toContain('walletConnect');
+    // WalletConnect stays available for wallets with no other way in (Tangem),
+    // but only under "More wallets", never ahead of MetaMask Connect.
+    expect(groups[0].kinds).not.toContain('walletConnect');
+    expect(groups[1].kinds).toContain('walletConnect');
   });
 
   it('offers only the in-app wallet inside MetaMask on a phone', () => {
