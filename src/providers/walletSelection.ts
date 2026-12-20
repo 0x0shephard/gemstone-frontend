@@ -67,26 +67,24 @@ export function selectWallets(environment: WalletEnvironment): WalletGroup[] {
   const metaMaskIsDuplicate = showInjected && injectedIsMetaMask;
 
   /*
-   * A phone browser with no wallet of its own, where the dedicated MetaMask
-   * entry must lead.
-   *
-   * The MetaMask entry now uses MetaMask Connect rather than RainbowKit's
-   * deprecated SDK or a WalletConnect pairing. MetaMask Connect owns the
-   * cross-app hand-off and restores its session after Chrome/Safari returns,
-   * so this is the preferred path on every phone without an injected wallet.
+   * On a phone browser with no wallet of its own, the dedicated MetaMask entry
+   * leads. It uses MetaMask Connect rather than RainbowKit's deprecated SDK or
+   * a WalletConnect pairing: MetaMask Connect owns the cross-app hand-off and
+   * restores its session after Chrome/Safari returns.
    */
-  const phoneWithoutWallet = touchPrimary && !hasInjected;
-
   const primary: WalletKind[] = [];
   if (showInjected) primary.push('injected');
   if (!metaMaskIsDuplicate) primary.push('metaMask');
   primary.push('coinbase');
 
-  const more: WalletKind[] = !walletConnect
-    ? []
-    : phoneWithoutWallet
-      ? ['rainbow', 'trust']
-      : ['rainbow', 'trust', 'walletConnect'];
+  /*
+   * The generic WalletConnect entry stays on phones too. It is the only way in
+   * for wallets with no browser of their own and no dedicated entry here, such
+   * as Tangem: the WalletConnect modal lists them and hands off to their app.
+   * Dropping it on phones (when MetaMask moved to MetaMask Connect) left those
+   * wallets unable to connect from a phone at all.
+   */
+  const more: WalletKind[] = walletConnect ? ['rainbow', 'trust', 'walletConnect'] : [];
 
   return more.length > 0
     ? [

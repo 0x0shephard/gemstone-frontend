@@ -26,6 +26,12 @@ describe('wallet selection', () => {
     }
   });
 
+  it('offers WalletConnect on a phone, for wallets without a browser such as Tangem', () => {
+    expect(kinds({ walletConnect: true, hasInjected: false, touchPrimary: true })).toContain(
+      'walletConnect',
+    );
+  });
+
   it('does not offer a browser wallet on a phone that has none', () => {
     expect(kinds({ walletConnect: true, hasInjected: false, touchPrimary: true })).not.toContain(
       'injected',
@@ -114,7 +120,10 @@ describe('one door to MetaMask', () => {
     const offered = groups.flatMap((group) => group.kinds);
     expect(offered).not.toContain('injected');
     expect(groups[0].kinds[0]).toBe('metaMask');
-    expect(offered).not.toContain('walletConnect');
+    // WalletConnect stays available for wallets with no other way in (Tangem),
+    // but only under "More wallets", never ahead of MetaMask Connect.
+    expect(groups[0].kinds).not.toContain('walletConnect');
+    expect(groups[1].kinds).toContain('walletConnect');
   });
 
   it('offers only the in-app wallet inside MetaMask on a phone', () => {
