@@ -26,6 +26,12 @@ describe('wallet selection', () => {
     }
   });
 
+  it('offers WalletConnect on a phone, for wallets without a browser such as Tangem', () => {
+    expect(kinds({ walletConnect: true, hasInjected: false, touchPrimary: true })).toContain(
+      'walletConnect',
+    );
+  });
+
   it('does not offer a browser wallet on a phone that has none', () => {
     expect(kinds({ walletConnect: true, hasInjected: false, touchPrimary: true })).not.toContain(
       'injected',
