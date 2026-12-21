@@ -162,6 +162,12 @@ export function BidModal({ gem, open, onClose }: BaseModalProps) {
           <SummaryRow label="Total escrowed" value={fmtUsd(total)} />
         </div>
       )}
+      <p className="text-[11.5px] text-ink-dim">
+        Need ETH or USDC on Arbitrum?{' '}
+        <a href="/add-funds" className="text-emerald hover:underline">
+          Add funds
+        </a>
+      </p>
       <ReferralCodeField gemId={gem.gemId} />
       <ApprovalNote asset={asset} />
       <TxButton

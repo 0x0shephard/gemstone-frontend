@@ -67,7 +67,22 @@ export const activeChain: Chain = KNOWN[env.chainId] ?? customChain();
  * can be seen and corrected instead of throwing.
  */
 export const supportedChains: readonly [Chain, ...Chain[]] =
-  activeChain.id === mainnet.id ? [mainnet] : [activeChain, mainnet];
+  activeChain.id === mainnet.id
+    ? [mainnet]
+    : activeChain.id === arbitrum.id
+      ? [activeChain, mainnet, base, optimism, polygon]
+      : [activeChain, mainnet];
+
+/**
+ * Chains a visitor can bring funds from on the Add funds page (LI.FI bridge).
+ *
+ * Listed in `supportedChains` on Arbitrum One so the wallet can be switched to
+ * them for the one transaction that leaves from there. As with mainnet above,
+ * the app reads and writes only on `activeChain`: writes call `ensureChain`
+ * first, and reads are pinned to its own transport.
+ */
+export const bridgeSourceChains: readonly Chain[] =
+  activeChain.id === arbitrum.id ? [mainnet, base, optimism, polygon] : [];
 
 /**
  * The block explorer for the active chain: an explicit `VITE_EXPLORER_BASE_URL`
