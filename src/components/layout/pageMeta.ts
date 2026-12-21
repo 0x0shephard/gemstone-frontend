@@ -46,6 +46,10 @@ export const PAGE_META: Record<string, { title: string; subtitle: string }> = {
     title: 'Token pictures',
     subtitle: 'Replace the photo of a minted stone everywhere it is shown',
   },
+  '/add-funds': {
+    title: 'Add funds',
+    subtitle: 'Bring ETH or USDC to Arbitrum One from another network',
+  },
   '/rewards': {
     title: 'Rewards',
     subtitle: 'Referral codes from your auction wins, and what they have earned',

@@ -87,6 +87,16 @@ export const navigationGroups: Array<{ label: string; items: NavItem[] }> = [
         ),
       },
       {
+        label: 'Add funds',
+        to: '/add-funds',
+        icon: (
+          <Icon>
+            <path d="M12 5v14M5 12h14" />
+            <circle cx="12" cy="12" r="9" />
+          </Icon>
+        ),
+      },
+      {
         label: 'Rewards',
         to: '/rewards',
         icon: (
