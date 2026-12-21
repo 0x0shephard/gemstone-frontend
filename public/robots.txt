@@ -1,0 +1,23 @@
+# Digital Carat
+User-agent: *
+Allow: /
+# Staff portals, accounts and claim links (which can carry codes) stay out of search.
+Disallow: /gemlab
+Disallow: /bank
+Disallow: /custodian
+Disallow: /verify
+Disallow: /promotions
+Disallow: /token-pictures
+Disallow: /analytics
+Disallow: /profile
+Disallow: /seller
+Disallow: /rewards
+Disallow: /add-funds
+Disallow: /claim
+Disallow: /gift
+Disallow: /login
+Disallow: /signup
+Disallow: /onboarding
+Disallow: /canva
+
+Sitemap: https://digitalcarat.io/sitemap.xml
