@@ -41,6 +41,11 @@ export function AppShell() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
+  // Each page gets its own tab title (Google reads it too once the page renders).
+  useEffect(() => {
+    document.title = title.includes('Digital Carat') ? title : `${title} · Digital Carat`;
+  }, [title]);
+
   useEffect(() => {
     setSidebarOpen(false);
   }, [pathname]);
