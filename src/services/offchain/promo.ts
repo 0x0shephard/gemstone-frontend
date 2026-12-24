@@ -3,17 +3,20 @@ import type { GiftCardState } from './gift';
 
 export type PromoState = 'open' | 'sold_out' | 'closed';
 
-export type CampaignKind = 'promo' | 'kit';
+export type CampaignKind = 'promo' | 'kit' | 'pack';
 
 export interface PromoSummary {
-  /** The public promo code; null for a collector kit, whose code stays secret. */
+  /** The public promo code; null for a kit or a pack, whose code stays secret. */
   code: string | null;
   kind: CampaignKind;
   title: string;
   message: string | null;
   state: PromoState;
   remaining: number;
+  /** Null for a pack: what it holds is not known until it is opened. */
   sampleGemId: string | null;
+  packPoolId?: string | null;
+  packNumber?: number | null;
 }
 
 /** What a claim returns: the gift-claim result for the token assigned to you. */
@@ -110,7 +113,7 @@ export function withdrawCollectorKit(campaignId: string): Promise<{ ok: true }> 
 }
 
 /**
- * Where a kit's QR code points. `kit` rather than `code`, so pages holding a
+ * Where a kit's or a pack's QR code points. `kit` rather than `code`, so pages holding a
  * secret kit code are kept from the ad pixel (see attribution.ts).
  */
 export function kitClaimUrl(code: string, origin = window.location.origin): string {

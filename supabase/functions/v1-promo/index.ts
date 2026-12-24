@@ -39,19 +39,23 @@ type Admin = ReturnType<typeof adminClient>;
 
 interface Campaign {
   id: string;
-  /** Public promo code; null for a collector kit, whose code is a stored hash. */
+  /** Public promo code; null for a kit or a pack, whose code is a stored hash. */
   code: string | null;
-  kind: 'promo' | 'kit';
+  /** 'pack' campaigns are made by `v1-packs` and only opened here. */
+  kind: 'promo' | 'kit' | 'pack';
   title: string;
   message: string | null;
   max_claims: number;
   active: boolean;
   created_at: string;
+  pack_pool_id: string | null;
+  pack_number: number | null;
 }
 
-const CAMPAIGN_FIELDS = 'id,code,kind,title,message,max_claims,active,created_at';
+const CAMPAIGN_FIELDS =
+  'id,code,kind,title,message,max_claims,active,created_at,pack_pool_id,pack_number';
 
-/** A public promo code by its text, or a collector kit by the hash of its secret code. */
+/** A public promo code by its text, or a kit or pack by the hash of its secret code. */
 async function campaignByCode(admin: Admin, deploymentId: string, code: string) {
   const { data, error } = await admin
     .from('promo_campaigns')
@@ -153,14 +157,17 @@ Deno.serve(async (request) => {
       if (!campaign) return json({ error: 'That code is not valid' }, 404);
       const stats = await campaignStats(admin, deployment.id, campaign);
       const summary = {
-        // A kit's code is a secret the caller already holds; never echo it.
-        code: campaign.kind === 'kit' ? null : campaign.code,
+        // A kit's or pack's code is a secret the caller already holds; never echo it.
+        code: campaign.kind === 'promo' ? campaign.code : null,
         kind: campaign.kind,
         title: campaign.title,
         message: campaign.message,
         state: campaignState(campaign, stats.remaining),
         remaining: stats.remaining,
-        sampleGemId: stats.sampleGemId,
+        // A pack keeps its stone hidden until it is opened, even from its holder.
+        sampleGemId: campaign.kind === 'pack' ? null : stats.sampleGemId,
+        packPoolId: campaign.pack_pool_id,
+        packNumber: campaign.pack_number,
       };
       if (action === 'inspect') return json(summary);
 
@@ -269,8 +276,12 @@ Deno.serve(async (request) => {
         .from('promo_campaigns')
         .select(CAMPAIGN_FIELDS)
         .eq('deployment_id', deployment.id)
+        // Packs have their own endpoint. Listing them here would show staff
+        // which stone each unopened pack holds.
+        .in('kind', ['promo', 'kit'])
         .order('created_at', { ascending: false });
       if (error) throw error;
+      const listed = new Set((data ?? []).map((row) => String(row.id)));
       const campaigns = await Promise.all(
         ((data ?? []) as Campaign[]).map(async (campaign) => {
           const stats = await campaignStats(admin, deployment.id, campaign);
@@ -292,8 +303,8 @@ Deno.serve(async (request) => {
       return json({
         operatorWallet: getAddress(operatorChain().account.address),
         campaigns,
-        pool: pool ?? [],
-        claims: claims ?? [],
+        pool: (pool ?? []).filter((row) => listed.has(String(row.campaign_id))),
+        claims: (claims ?? []).filter((row) => listed.has(String(row.campaign_id))),
       });
     }
 
@@ -373,6 +384,7 @@ Deno.serve(async (request) => {
       .select('id,code,kind')
       .eq('deployment_id', deployment.id)
       .eq('id', campaignId)
+      .in('kind', ['promo', 'kit'])
       .maybeSingle();
     if (!campaign) return json({ error: 'Campaign not found' }, 404);
 
