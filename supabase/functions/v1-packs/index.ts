@@ -137,8 +137,13 @@ async function poolViews(admin: Admin, deploymentId: string, chainId: number) {
   }));
 
   const views = pools.map((pool) => {
-    const opened = claims.filter((claim) => claim.poolId === pool.id).map((claim) => claim.tokenId);
-    const status = packPoolStatus(pool.status, pool.token_ids.length, opened.length);
+    // When each stone was opened is public; who opened it is not.
+    const openedAt = new Map(
+      claims
+        .filter((claim) => claim.poolId === pool.id)
+        .map((claim) => [claim.tokenId, claim.openedAt]),
+    );
+    const status = packPoolStatus(pool.status, pool.token_ids.length, openedAt.size);
     const revealed = packPoolRevealed(status);
     return {
       id: pool.id,
@@ -148,10 +153,11 @@ async function poolViews(admin: Admin, deploymentId: string, chainId: number) {
       stones: pool.token_ids.map((tokenId, index) => ({
         tokenId,
         gemId: pool.gem_ids[index],
-        opened: opened.includes(tokenId),
+        opened: openedAt.has(tokenId),
+        openedAt: openedAt.get(tokenId) ?? null,
       })),
       packs: pool.token_ids.length,
-      opened: opened.length,
+      opened: openedAt.size,
       createdAt: pool.created_at,
       cancelledAt: pool.cancelled_at,
       cancelReason: pool.cancel_reason,

@@ -70,6 +70,14 @@ describe('opening a discovery pack', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Open my pack' }));
     expect(await screen.findByText('Star Ruby 1.2')).toBeInTheDocument();
     expect(screen.getByText('Your stone is in your wallet')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Sell it on the marketplace' })).toHaveAttribute(
+      'href',
+      '/gem/17',
+    );
+    expect(screen.getByRole('link', { name: 'Get the real stone' })).toHaveAttribute(
+      'href',
+      '/redeem',
+    );
   });
 
   it('never sends the secret code to analytics', async () => {

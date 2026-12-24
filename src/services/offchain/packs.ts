@@ -8,7 +8,7 @@ export interface PackPool {
   message: string | null;
   status: PackPoolStatus;
   /** In the order committed on-chain. */
-  stones: Array<{ tokenId: string; gemId: string; opened: boolean }>;
+  stones: Array<{ tokenId: string; gemId: string; opened: boolean; openedAt: string | null }>;
   packs: number;
   opened: number;
   createdAt: string;

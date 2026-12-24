@@ -12,7 +12,7 @@ import { explorerAddressUrl, explorerTxUrl } from '@/config/chains';
 import { qk } from '@/hooks/useData';
 import { fmtUsd, shortenAddress } from '@/lib/format';
 import { gemLabel } from '@/lib/gemNumbers';
-import { oddsLabel, poolStats } from '@/lib/packStats';
+import { oddsLabel, openedAgo, poolStats, valueBands } from '@/lib/packStats';
 import { dataService } from '@/services';
 import { listPackPools, type PackPool, type PackPoolStatus } from '@/services/offchain/packs';
 import { verifyRevealedPool } from '../../supabase/functions/_shared/packs';
@@ -79,37 +79,52 @@ function PoolDetail({ pool }: { pool: PackPool }) {
   const live = pool.status === 'open' || pool.status === 'drawing';
   const remaining = pool.packs - pool.opened;
   // While packs are unopened the figures cover what can still be won.
-  const stats = poolStats(
-    pool.stones.flatMap((stone, index) =>
-      live && stone.opened ? [] : [gems[index].data?.value ?? undefined],
-    ),
+  const values = pool.stones.flatMap((stone, index) =>
+    live && stone.opened ? [] : [gems[index].data?.value ?? undefined],
   );
+  const stats = poolStats(values);
+  // Display order only: the proof below uses the committed order of `pool.stones`.
+  const stones = pool.stones
+    .map((stone, index) => ({ ...stone, gem: gems[index].data }))
+    .sort((a, b) => (b.gem?.value ?? 0) - (a.gem?.value ?? 0));
+  const justOpened = stones
+    .filter((stone) => stone.openedAt)
+    .sort((a, b) => b.openedAt!.localeCompare(a.openedAt!))
+    .slice(0, 8);
 
   return (
     <div className="space-y-6">
-      <header className="space-y-3">
+      <header>
         <Link to="/packs" className="text-[12px] text-emerald hover:underline">
           ← All pools
         </Link>
-        <div className="flex flex-wrap items-center gap-3">
-          <h2 className="font-display text-[26px] font-medium tracking-[-0.03em] text-ink">
-            {pool.title}
-          </h2>
-          <StatusBadge tone={STATUS[pool.status].tone} dot>
-            {STATUS[pool.status].label}
-          </StatusBadge>
-        </div>
-        <p className="max-w-2xl text-[13.5px] leading-relaxed text-ink-muted">
-          Each pack holds one of the stones below. Which one is decided by a random draw, and it
-          stays hidden until the pack is opened. A pack can hold a stone worth less than the
-          average.
-        </p>
-        {pool.message && <p className="max-w-2xl text-[13.5px] text-ink-soft">{pool.message}</p>}
-        {pool.status === 'cancelled' && (
-          <p className="text-[13px] text-ruby">
-            This pool was cancelled: {pool.cancelReason} Packs that were not opened no longer work.
-          </p>
-        )}
+        <Card className="dc-facet-border mt-3 grid items-center gap-6 p-6 sm:grid-cols-[200px_1fr] sm:p-8">
+          <SealedPack opened={pool.status === 'finished'} />
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="font-display text-[26px] font-medium tracking-[-0.03em] text-ink">
+                {pool.title}
+              </h2>
+              <StatusBadge tone={STATUS[pool.status].tone} dot>
+                {STATUS[pool.status].label}
+              </StatusBadge>
+            </div>
+            <p className="max-w-2xl text-[13.5px] leading-relaxed text-ink-muted">
+              Each pack holds one of the stones below. Which one is decided by a random draw, and it
+              stays hidden until the pack is opened. A pack can hold a stone worth less than the
+              average.
+            </p>
+            {pool.message && (
+              <p className="max-w-2xl text-[13.5px] text-ink-soft">{pool.message}</p>
+            )}
+            {pool.status === 'cancelled' && (
+              <p className="text-[13px] text-ruby">
+                This pool was cancelled: {pool.cancelReason} Packs that were not opened no longer
+                work.
+              </p>
+            )}
+          </div>
+        </Card>
       </header>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -144,11 +159,44 @@ function PoolDetail({ pool }: { pool: PackPool }) {
         />
       </div>
 
+      {live && <Distribution values={values} />}
+
+      {justOpened.length > 0 && (
+        <section className="space-y-3">
+          <h3 className="text-[15px] font-semibold text-ink">Just opened</h3>
+          <ul className="flex gap-3 overflow-x-auto pb-2">
+            {justOpened.map((stone) => (
+              <li key={stone.tokenId} className="w-[132px] flex-none">
+                <Link to={`/gem/${stone.gemId}`}>
+                  {stone.gem ? (
+                    <GemThumb
+                      gem={stone.gem}
+                      height={96}
+                      rounded="rounded-[4px]"
+                      showTag={false}
+                      showCarat={false}
+                    />
+                  ) : (
+                    <Skeleton className="h-[96px]" />
+                  )}
+                  <div className="mt-1.5 truncate text-[12px] font-semibold text-ink">
+                    {stone.gem?.valueFmt ?? gemLabel(stone.gemId)}
+                  </div>
+                  <div className="text-[11px] text-ink-dim">{openedAgo(stone.openedAt!)}</div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section className="space-y-3">
-        <h3 className="text-[15px] font-semibold text-ink">Every stone in this pool</h3>
+        <h3 className="text-[15px] font-semibold text-ink">
+          Every stone in this pool, most valuable first
+        </h3>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {pool.stones.map((stone, index) => {
-            const gem = gems[index].data;
+          {stones.map((stone) => {
+            const { gem } = stone;
             return (
               <Link key={stone.tokenId} to={`/gem/${stone.gemId}`}>
                 <Card className="overflow-hidden p-0">
@@ -188,6 +236,46 @@ function PoolDetail({ pool }: { pool: PackPool }) {
 
       <DrawProof pool={pool} />
     </div>
+  );
+}
+
+/** The chance of each value range, over the packs still sealed. */
+function Distribution({ values }: { values: ReadonlyArray<number | undefined> }) {
+  const bands = valueBands(values);
+  if (bands.length === 0) return null;
+  return (
+    <section className="space-y-3">
+      <h3 className="text-[15px] font-semibold text-ink">What a pack is likely to hold</h3>
+      <Card className="divide-y divide-line/[0.06] px-5 py-1">
+        {bands.map((band) => (
+          <div
+            key={band.low}
+            className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 py-3 sm:grid-cols-[150px_1fr_130px]"
+          >
+            <span className="text-[13px] font-semibold text-ink">
+              {band.low === band.high
+                ? fmtUsd(band.low)
+                : `${fmtUsd(band.low)}–${fmtUsd(band.high)}`}
+            </span>
+            <span
+              aria-hidden
+              className="order-last col-span-2 h-1.5 overflow-hidden rounded-full bg-line/[0.08] sm:order-none sm:col-span-1"
+            >
+              <span
+                className="block h-full rounded-full bg-emerald"
+                style={{ width: `${band.percent}%` }}
+              />
+            </span>
+            <span className="text-right text-[12.5px] text-ink-muted">
+              {band.percent}% · {band.count} {band.count === 1 ? 'stone' : 'stones'}
+            </span>
+          </div>
+        ))}
+      </Card>
+      <p className="text-[11.5px] text-ink-dim">
+        Counted from the packs still sealed, and updated each time one is opened.
+      </p>
+    </section>
   );
 }
 

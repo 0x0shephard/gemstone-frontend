@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { oddsLabel, poolStats } from './packStats';
+import { oddsLabel, openedAgo, poolStats, valueBands } from './packStats';
 
 describe('pack pool figures', () => {
   it('matches the worked example in the Discovery Packs proposal', () => {
@@ -26,5 +26,25 @@ describe('pack pool figures', () => {
     expect(oddsLabel(6)).toBe('1 in 6 (16.7%)');
     expect(oddsLabel(5)).toBe('1 in 5 (20%)');
     expect(oddsLabel(0)).toBe('—');
+  });
+
+  it('groups the remaining stones into value bands that add up to 100%', () => {
+    expect(valueBands([40, 90, 90, 90, 95, 95, 110, 120, 130, 140])).toEqual([
+      { low: 40, high: 40, count: 1, percent: 10 },
+      { low: 90, high: 95, count: 5, percent: 50 },
+      { low: 110, high: 140, count: 4, percent: 40 },
+    ]);
+    expect(valueBands([20, 20, 20])).toEqual([{ low: 20, high: 20, count: 3, percent: 100 }]);
+    // One very valuable stone: nothing is dropped at the top.
+    expect(valueBands([10, 10, 10, 10, 10, 1000]).map((band) => band.count)).toEqual([5, 1]);
+    expect(valueBands([20, undefined])).toEqual([]);
+  });
+
+  it('says how long ago a pack was opened', () => {
+    const now = Date.parse('2026-12-24T12:00:00Z');
+    expect(openedAgo('2026-12-24T11:59:40Z', now)).toBe('just now');
+    expect(openedAgo('2026-12-24T11:59:00Z', now)).toBe('1 minute ago');
+    expect(openedAgo('2026-12-24T09:00:00Z', now)).toBe('3 hours ago');
+    expect(openedAgo('2026-12-22T09:00:00Z', now)).toBe('2 days ago');
   });
 });

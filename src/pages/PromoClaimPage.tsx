@@ -79,7 +79,7 @@ export default function PromoClaimPage() {
         opened={result !== null}
       />
       {result ? (
-        <ClaimResult result={result} />
+        <ClaimResult result={result} isPack={isPack} />
       ) : promo.state === 'open' ? (
         <ClaimSteps
           returnTo={withUtm(
@@ -242,7 +242,7 @@ function PromoHeader({
   );
 }
 
-function ClaimResult({ result }: { result: PromoClaimResult }) {
+function ClaimResult({ result, isPack }: { result: PromoClaimResult; isPack: boolean }) {
   const done = result.state === 'claimed';
   return (
     <Card className="dc-facet-border p-6">
@@ -257,7 +257,20 @@ function ClaimResult({ result }: { result: PromoClaimResult }) {
           : 'The transfer is still being confirmed. Do not claim again; reopen this page shortly to check on it.'}
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-4">
-        {done && (
+        {done && isPack && result.gemId ? (
+          <>
+            <Link to="/profile">
+              <Button>Keep it in my vault</Button>
+            </Link>
+            <Link to={`/gem/${result.gemId}`}>
+              <Button variant="secondary">Sell it on the marketplace</Button>
+            </Link>
+            <Link to="/redeem">
+              <Button variant="secondary">Get the real stone</Button>
+            </Link>
+          </>
+        ) : null}
+        {done && !(isPack && result.gemId) && (
           <Link to="/profile">
             <Button>Open my portfolio</Button>
           </Link>

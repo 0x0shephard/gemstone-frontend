@@ -37,6 +37,7 @@ function pool(overrides: Partial<PackPool> = {}, proof: Partial<PackPool['proof'
       tokenId,
       gemId: String(16 + index),
       opened: index === 0,
+      openedAt: index === 0 ? '2026-12-24T00:05:00Z' : null,
     })),
     packs: 3,
     opened: 1,
@@ -101,6 +102,9 @@ describe('discovery packs page', () => {
     // The $100 stone is gone, so only $40 and $60 count.
     await waitFor(() => expect(screen.getByText('$50')).toBeInTheDocument());
     expect(screen.getByText('Found in a pack')).toBeInTheDocument();
+    expect(screen.getByText('Just opened')).toBeInTheDocument();
+    // $40 is within 0.7–1x of the $50 average, $60 within 1–2x.
+    expect(screen.getAllByText('50% · 1 stone')).toHaveLength(2);
     expect(screen.getAllByText('Still in a pack')).toHaveLength(2);
     expect(screen.getByText('Published when no pack is left to open')).toBeInTheDocument();
     expect(screen.queryByText(/Pack 1:/)).not.toBeInTheDocument();
