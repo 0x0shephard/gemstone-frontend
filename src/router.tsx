@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { RouteErrorScreen } from '@/components/config/ErrorScreen';
 import { Skeleton } from '@/components/ui/States';
 import { lazyRoute } from '@/lib/lazyRoute';
 
@@ -49,47 +50,52 @@ function route(element: ReactNode) {
 }
 
 export const router = createBrowserRouter([
-  { path: '/', element: route(<LandingPage />) },
-  { path: '/login', element: route(<LoginPage />) },
-  { path: '/signup', element: route(<SignupPage />) },
-  { path: '/onboarding', element: route(<OnboardingPage />) },
   {
-    element: route(<AppShell />),
+    errorElement: <RouteErrorScreen />,
     children: [
-      { path: '/marketplace', element: route(<MarketplacePage />) },
-      { path: '/gem/:gemId', element: route(<GemDetailPage />) },
-      { path: '/auctions', element: route(<AuctionsPage />) },
-      { path: '/swaps', element: route(<SwapsPage />) },
-      { path: '/redeem', element: route(<RedeemPage />) },
-      { path: '/profile', element: route(<ProfilePage />) },
-      { path: '/rewards', element: route(<RewardsPage />) },
-      { path: '/add-funds', element: route(<AddFundsPage />) },
-      { path: '/seller', element: route(<SellerPage />) },
-      { path: '/gemlab', element: route(<GemLabPage />) },
-      { path: '/bank', element: route(<BankPage />) },
-      { path: '/custodian', element: route(<CustodianPage />) },
-      { path: '/promotions', element: route(<PromotionsPage />) },
-      { path: '/token-pictures', element: route(<TokenPicturesPage />) },
-      { path: '/analytics', element: route(<AnalyticsPage />) },
-      // Deliberately absent from navigation. Non-members are shown the same
-      // "not found" the API returns rather than a sign-in prompt.
-      { path: '/verify', element: route(<VerifyPage />) },
-      { path: '/about', element: route(<AboutPage />) },
-      { path: '/opensea', element: route(<OpenSeaBuyersPage />) },
-      // Where a printed gift card's QR code points. Public: the recipient may
-      // have no account at all when they arrive, and the page's job is to show
-      // them what the gift is before it asks them for anything.
-      // The gift email says "enter this code at /gift", so that bare path has to
-      // resolve to something. Without it the instruction landed on Not Found.
-      { path: '/gift', element: route(<GiftCodeEntryPage />) },
-      { path: '/gift/:code', element: route(<GiftClaimPage />) },
-      // Where a promotional QR code points (/claim?code=FIRST100). Public, like /gift.
-      { path: '/claim', element: route(<PromoClaimPage />) },
-      // Canva's registered redirect URI. One fixed path, since Canva matches
-      // the whole URL against the integration's settings.
-      { path: '/canva/callback', element: route(<CanvaCallbackPage />) },
+      { path: '/', element: route(<LandingPage />) },
+      { path: '/login', element: route(<LoginPage />) },
+      { path: '/signup', element: route(<SignupPage />) },
+      { path: '/onboarding', element: route(<OnboardingPage />) },
+      {
+        element: route(<AppShell />),
+        children: [
+          { path: '/marketplace', element: route(<MarketplacePage />) },
+          { path: '/gem/:gemId', element: route(<GemDetailPage />) },
+          { path: '/auctions', element: route(<AuctionsPage />) },
+          { path: '/swaps', element: route(<SwapsPage />) },
+          { path: '/redeem', element: route(<RedeemPage />) },
+          { path: '/profile', element: route(<ProfilePage />) },
+          { path: '/rewards', element: route(<RewardsPage />) },
+          { path: '/add-funds', element: route(<AddFundsPage />) },
+          { path: '/seller', element: route(<SellerPage />) },
+          { path: '/gemlab', element: route(<GemLabPage />) },
+          { path: '/bank', element: route(<BankPage />) },
+          { path: '/custodian', element: route(<CustodianPage />) },
+          { path: '/promotions', element: route(<PromotionsPage />) },
+          { path: '/token-pictures', element: route(<TokenPicturesPage />) },
+          { path: '/analytics', element: route(<AnalyticsPage />) },
+          // Deliberately absent from navigation. Non-members are shown the same
+          // "not found" the API returns rather than a sign-in prompt.
+          { path: '/verify', element: route(<VerifyPage />) },
+          { path: '/about', element: route(<AboutPage />) },
+          { path: '/opensea', element: route(<OpenSeaBuyersPage />) },
+          // Where a printed gift card's QR code points. Public: the recipient may
+          // have no account at all when they arrive, and the page's job is to show
+          // them what the gift is before it asks them for anything.
+          // The gift email says "enter this code at /gift", so that bare path has to
+          // resolve to something. Without it the instruction landed on Not Found.
+          { path: '/gift', element: route(<GiftCodeEntryPage />) },
+          { path: '/gift/:code', element: route(<GiftClaimPage />) },
+          // Where a promotional QR code points (/claim?code=FIRST100). Public, like /gift.
+          { path: '/claim', element: route(<PromoClaimPage />) },
+          // Canva's registered redirect URI. One fixed path, since Canva matches
+          // the whole URL against the integration's settings.
+          { path: '/canva/callback', element: route(<CanvaCallbackPage />) },
+        ],
+      },
+      { path: '/app', element: <Navigate to="/marketplace" replace /> },
+      { path: '*', element: route(<NotFoundPage />) },
     ],
   },
-  { path: '/app', element: <Navigate to="/marketplace" replace /> },
-  { path: '*', element: route(<NotFoundPage />) },
 ]);
