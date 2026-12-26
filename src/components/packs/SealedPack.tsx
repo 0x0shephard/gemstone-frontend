@@ -1,18 +1,20 @@
 import { cn } from '@/lib/cn';
 
 /**
- * The foil pack. `opened` tears the top strip off; the caller shows the stone
- * underneath. Purely decorative, so it is hidden from screen readers.
+ * The foil pack. `opened` shows it without its top strip; `tearing` plays the
+ * strip coming off. Purely decorative, so it is hidden from screen readers.
  */
 export function SealedPack({
   number,
   total,
   opened = false,
+  tearing = false,
   className,
 }: {
   number?: number | null;
   total?: number;
   opened?: boolean;
+  tearing?: boolean;
   className?: string;
 }) {
   return (
@@ -21,6 +23,7 @@ export function SealedPack({
         className={cn(
           'absolute inset-x-0 top-0 z-10 h-[34px] rounded-t-[4px] border border-[#c9a227]/40 bg-[#0b3b2c]',
           'motion-safe:transition-[transform,opacity] motion-safe:duration-700 motion-safe:ease-out',
+          tearing && 'animate-dctear',
           opened && '-translate-y-10 translate-x-6 rotate-[14deg] opacity-0',
         )}
       >
