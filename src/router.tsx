@@ -29,6 +29,7 @@ const GiftCodeEntryPage = lazyRoute(() => import('@/pages/GiftCodeEntryPage'));
 const RewardsPage = lazyRoute(() => import('@/pages/RewardsPage'));
 const AddFundsPage = lazyRoute(() => import('@/pages/AddFundsPage'));
 const PromoClaimPage = lazyRoute(() => import('@/pages/PromoClaimPage'));
+const PacksPage = lazyRoute(() => import('@/pages/PacksPage'));
 const PromotionsPage = lazyRoute(() => import('@/pages/PromotionsPage'));
 const TokenPicturesPage = lazyRoute(() => import('@/pages/TokenPicturesPage'));
 const AnalyticsPage = lazyRoute(() => import('@/pages/AnalyticsPage'));
@@ -89,6 +90,9 @@ export const router = createBrowserRouter([
           { path: '/gift/:code', element: route(<GiftClaimPage />) },
           // Where a promotional QR code points (/claim?code=FIRST100). Public, like /gift.
           { path: '/claim', element: route(<PromoClaimPage />) },
+          // Discovery packs: unlisted on purpose while packs are not on sale.
+          { path: '/packs', element: route(<PacksPage />) },
+          { path: '/packs/:poolId', element: route(<PacksPage />) },
           // Canva's registered redirect URI. One fixed path, since Canva matches
           // the whole URL against the integration's settings.
           { path: '/canva/callback', element: route(<CanvaCallbackPage />) },

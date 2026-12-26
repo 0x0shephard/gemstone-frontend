@@ -38,6 +38,7 @@ export const PAGE_META: Record<string, { title: string; subtitle: string }> = {
     subtitle: 'Promotional codes, their token pools and who claimed them',
   },
   '/claim': { title: 'Claim a stone', subtitle: 'Redeem a promotional code' },
+  '/packs': { title: 'Discovery packs', subtitle: 'One sealed pack, one gemstone' },
   '/analytics': {
     title: 'Analytics',
     subtitle: 'Website traffic, sign-ups and claims',
@@ -93,6 +94,7 @@ export function metaForPath(
   if (pathname.startsWith('/gem/')) {
     return { title: 'Gem detail', subtitle: 'Verified gemstone · reserve · custody' };
   }
+  if (pathname.startsWith('/packs/')) return PAGE_META['/packs'];
   if (OPS_ROUTE_CAPABILITY[pathname] && opsAccess !== 'granted') {
     return opsAccess === 'pending' ? NEUTRAL_META : NOT_FOUND_META;
   }

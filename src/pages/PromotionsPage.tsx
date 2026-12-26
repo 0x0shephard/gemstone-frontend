@@ -15,6 +15,7 @@ import { gemLabel, gemTokenLabel, parseGemNumbers, resolveGemTokens } from '@/li
 import { qrMatrix } from '@/lib/qr';
 import { dataService, tokenIdForGem } from '@/services';
 import { CollectorKits } from '@/components/promo/CollectorKits';
+import { DiscoveryPacks } from '@/components/promo/DiscoveryPacks';
 import {
   addPromotionTokens,
   createPromotion,
@@ -76,6 +77,8 @@ function Promotions() {
       <CreateCampaign />
 
       <CollectorKits view={view} />
+
+      <DiscoveryPacks />
     </div>
   );
 }
