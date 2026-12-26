@@ -1,4 +1,7 @@
 # `/ipfs/*` is served by netlify/functions/ipfs.ts, which runs before these
 # rules. It must not come back as a proxy rewrite here: a rewrite forwards any
 # content type, so a pinned HTML page would run as this site.
+# A code file from an earlier build is gone after a deploy. Without this rule it
+# came back as index.html with status 200, cached for a year as if it were code.
+/assets/*    /missing-asset.txt   404
 /*    /index.html   200
