@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { keccak256 } from 'viem';
 import { GemThumb } from '@/components/gem/GemThumb';
+import { PackPicker } from '@/components/packs/PackPicker';
 import { SealedPack } from '@/components/packs/SealedPack';
 import { Card } from '@/components/ui/Card';
 import { StatTile } from '@/components/ui/StatTile';
@@ -28,7 +29,7 @@ const STATUS: Record<PackPoolStatus, { label: string; tone: StatusTone }> = {
  * Discovery packs. `/packs` lists the pools; `/packs/:poolId` shows every stone
  * a pack can hold, the odds, and the proof of the draw.
  *
- * Not in the navigation and kept out of search: packs are not on sale.
+ * In the menu for everyone. Kept out of search while packs are not on sale.
  */
 export default function PacksPage() {
   const { poolId } = useParams();
@@ -62,6 +63,9 @@ export default function PacksPage() {
             <p className="text-[12.5px] text-ink-muted">
               {pool.packs - pool.opened} of {pool.packs} packs unopened
             </p>
+            <span className="text-[13px] font-semibold text-emerald">
+              {pool.status === 'open' ? 'Choose a pack →' : 'See the pool →'}
+            </span>
           </Card>
         </Link>
       ))}
@@ -126,6 +130,8 @@ function PoolDetail({ pool }: { pool: PackPool }) {
           </div>
         </Card>
       </header>
+
+      {live && <PackPicker pool={pool} />}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile

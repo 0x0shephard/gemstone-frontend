@@ -3,8 +3,8 @@
 A pool of 2 to 50 stones is sealed into the same number of packs, one stone each. Chainlink decides
 which stone goes in which pack. Packs are opened at `/claim?kit=CODE`; pools are shown at `/packs`.
 
-**Packs are not on sale.** There is no payment code, the page is not in the navigation, and robots.txt
-excludes it. Paid mystery packs can fall under gambling, lottery and financial-market rules, so selling
+**Packs are not on sale.** There is no payment code and robots.txt excludes the page. It is in the menu
+for everyone (Louis, 2026-12-26), but opening a pack needs the code on its card. Paid mystery packs can fall under gambling, lottery and financial-market rules, so selling
 needs a lawyer's answer for each country first.
 
 ## The draw

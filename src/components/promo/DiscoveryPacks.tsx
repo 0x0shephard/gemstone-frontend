@@ -157,6 +157,12 @@ function SealPool({ operatorWallet }: { operatorWallet: Address }) {
           cancel the pool and seal a new one.
         </p>
         <PackCards title={sealed.title} codes={sealed.codes} />
+        <Link
+          to={`/packs/${sealed.poolId}`}
+          className="block text-[13px] font-semibold text-emerald"
+        >
+          See the public page of this pool →
+        </Link>
         <p role="status" className="text-[13px] text-ink-muted">
           {draw.isPending
             ? 'Waiting for the Chainlink random number. This usually takes under a minute.'
