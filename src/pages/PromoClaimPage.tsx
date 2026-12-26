@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useGem } from '@/hooks/useData';
 import { Card } from '@/components/ui/Card';
@@ -8,6 +8,7 @@ import { GemThumb } from '@/components/gem/GemThumb';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Skeleton } from '@/components/ui/States';
 import { ClaimSteps } from '@/components/gift/ClaimSteps';
+import { PackOpening, prefersReducedMotion } from '@/components/packs/PackOpening';
 import { SealedPack } from '@/components/packs/SealedPack';
 import { explorerTxUrl } from '@/config/chains';
 import { shortenAddress } from '@/lib/format';
@@ -36,6 +37,14 @@ export default function PromoClaimPage() {
   const [promo, setPromo] = useState<PromoSummary | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [result, setResult] = useState<PromoClaimResult | null>(null);
+  // The opening scene covers the page; the result waits under it until it is over.
+  const [opening, setOpening] = useState(false);
+  const { data: wonGem } = useGem(result?.gemId ?? '');
+  const top = useRef<HTMLDivElement>(null);
+  const finishOpening = useCallback(() => {
+    setOpening(false);
+    top.current?.scrollIntoView?.({ block: 'start' });
+  }, []);
 
   const load = useCallback(() => {
     if (!code) return;
@@ -60,9 +69,16 @@ export default function PromoClaimPage() {
   );
   const claim = useCallback(async () => {
     if (!promo) return;
-    const claimed = await claimPromo(code);
-    report('completed', claimed.state);
-    setResult(claimed);
+    if (promo.kind === 'pack' && !prefersReducedMotion()) setOpening(true);
+    try {
+      const claimed = await claimPromo(code);
+      report('completed', claimed.state);
+      setResult(claimed);
+      if (!claimed.gemId) setOpening(false);
+    } catch (error) {
+      setOpening(false);
+      throw error;
+    }
   }, [promo, code, report]);
 
   if (!code || loadError) {
@@ -71,15 +87,24 @@ export default function PromoClaimPage() {
   }
   if (!promo) return <Skeleton className="mx-auto h-[420px] max-w-[720px]" />;
 
+  const shown = opening ? null : result;
   return (
-    <div className="mx-auto max-w-[720px] space-y-5">
+    <div ref={top} className="mx-auto max-w-[720px] scroll-mt-24 space-y-5">
+      {opening && (
+        <PackOpening
+          number={promo.packNumber}
+          ready={result !== null}
+          gem={wonGem}
+          onDone={finishOpening}
+        />
+      )}
       <PromoHeader
         promo={promo}
-        gemId={result?.gemId ?? promo.sampleGemId}
-        opened={result !== null}
+        gemId={shown?.gemId ?? promo.sampleGemId}
+        opened={shown !== null}
       />
-      {result ? (
-        <ClaimResult result={result} isPack={isPack} />
+      {shown ? (
+        <ClaimResult result={shown} isPack={isPack} />
       ) : promo.state === 'open' ? (
         <ClaimSteps
           returnTo={withUtm(

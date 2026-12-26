@@ -3,13 +3,13 @@ import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAccount } from 'wagmi';
 import type { Address } from 'viem';
+import { OneTimeCodes } from '@/components/promo/OneTimeCodes';
 import { TxButton } from '@/components/tx/TxButton';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
 import { Skeleton } from '@/components/ui/States';
 import { gemLabel, gemTokenLabel, parseGemNumbers, resolveGemTokens } from '@/lib/gemNumbers';
-import { packCardsHtml } from '@/lib/packCards';
 import { dataService, tokenIdForGem } from '@/services';
 import {
   cancelPackPool,
@@ -20,7 +20,6 @@ import {
   type PackAdminView,
   type PackPool,
 } from '@/services/offchain/packs';
-import { kitClaimUrl } from '@/services/offchain/promo';
 
 const QUERY_KEY = ['operations', 'packs'] as const;
 const POLL_MS = 5_000;
@@ -151,12 +150,12 @@ function SealPool({ operatorWallet }: { operatorWallet: Address }) {
   if (sealed) {
     return (
       <Card className="space-y-4 p-5">
-        <h3 className="text-[15px] font-semibold text-ink">{sealed.codes.length} packs sealed</h3>
-        <p className="text-[12.5px] leading-relaxed text-amber">
-          Print the cards now. The codes are not stored and cannot be shown again. If you lose them,
-          cancel the pool and seal a new one.
-        </p>
-        <PackCards title={sealed.title} codes={sealed.codes} />
+        <OneTimeCodes
+          title={sealed.title}
+          codes={sealed.codes}
+          busy={draw.isPending}
+          onDone={() => setSealed(null)}
+        />
         <Link
           to={`/packs/${sealed.poolId}`}
           className="block text-[13px] font-semibold text-emerald"
@@ -172,9 +171,6 @@ function SealPool({ operatorWallet }: { operatorWallet: Address }) {
                 ? `The draw did not finish: ${draw.error.message} Use “Continue the draw” below.`
                 : 'Chainlink has not answered yet. Use “Continue the draw” below in a few minutes.'}
         </p>
-        <Button variant="secondary" disabled={draw.isPending} onClick={() => setSealed(null)}>
-          I have saved the cards
-        </Button>
       </Card>
     );
   }
@@ -236,43 +232,6 @@ function SealPool({ operatorWallet }: { operatorWallet: Address }) {
         </div>
       )}
     </Card>
-  );
-}
-
-function PackCards({ title, codes }: { title: string; codes: string[] }) {
-  function openSheet() {
-    const html = packCardsHtml(
-      title,
-      codes.map((code) => ({ code, link: kitClaimUrl(code) })),
-    );
-    const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-    window.open(url, '_blank', 'noopener');
-    // Long enough for the new tab to load; the sheet holds secret codes.
-    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-  }
-  const text = codes.map((code, index) => `${index + 1}\t${code}\t${kitClaimUrl(code)}`).join('\n');
-  return (
-    <div className="space-y-3">
-      <ol className="grid gap-x-6 gap-y-1 font-mono text-[12.5px] text-ink sm:grid-cols-2">
-        {codes.map((code, index) => (
-          <li key={code}>
-            <span className="text-ink-dim">No. {index + 1}</span> {code}
-          </li>
-        ))}
-      </ol>
-      <div className="flex flex-wrap gap-2">
-        <Button size="sm" onClick={openSheet}>
-          Open printable cards
-        </Button>
-        <Button
-          size="sm"
-          variant="secondary"
-          onClick={() => void navigator.clipboard?.writeText(text)}
-        >
-          Copy codes and links
-        </Button>
-      </div>
-    </div>
   );
 }
 

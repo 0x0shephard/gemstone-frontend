@@ -81,6 +81,25 @@ export default {
           '0%,100%': { transform: 'translateY(0)' },
           '50%': { transform: 'translateY(-6px)' },
         },
+        dcshake: {
+          '0%,40%,100%': { transform: 'none' },
+          '6%,18%,30%': { transform: 'translateX(-3px) rotate(-2.2deg)' },
+          '12%,24%,36%': { transform: 'translateX(3px) rotate(2.2deg)' },
+        },
+        dctear: {
+          '0%': { transform: 'none', opacity: '1' },
+          '45%': { transform: 'translate(14px,-7px) rotate(5deg)', opacity: '1' },
+          '100%': { transform: 'translate(120px,-90px) rotate(38deg)', opacity: '0' },
+        },
+        dcbeam: {
+          from: { opacity: '0', transform: 'scaleY(.1)' },
+          to: { opacity: '.85', transform: 'none' },
+        },
+        dcemerge: {
+          '0%': { opacity: '0', transform: 'translateY(110px) scale(.45)' },
+          '25%': { opacity: '1' },
+          '100%': { opacity: '1', transform: 'none' },
+        },
         dcslideup: {
           from: { opacity: '0', transform: 'translateY(100%)' },
           to: { opacity: '1', transform: 'translateY(0)' },
@@ -96,6 +115,10 @@ export default {
         dcmodal: 'dcmodal .3s cubic-bezier(.22,.61,.36,1)',
         dcpulse: 'dcpulse 2s infinite',
         dcfloat: 'dcfloat 6s ease-in-out infinite',
+        dcshake: 'dcshake 1.5s ease-in-out infinite',
+        dctear: 'dctear 1.1s cubic-bezier(.5,.05,.6,1) both',
+        dcbeam: 'dcbeam 1s ease-out .2s both',
+        dcemerge: 'dcemerge .9s cubic-bezier(.2,.8,.2,1) both',
         dcslideup: 'dcslideup .28s cubic-bezier(.22,.61,.36,1)',
         dcdrawer: 'dcdrawer .28s cubic-bezier(.22,.61,.36,1)',
       },
