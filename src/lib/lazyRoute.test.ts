@@ -28,10 +28,38 @@ describe('loadChunk', () => {
     await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
   });
 
-  it('does not reload twice, so a persistent failure surfaces', async () => {
-    sessionStorage.setItem('dc:chunk-reload', '1');
+  it.each([
+    "'text/html' is not a valid JavaScript MIME type.",
+    'Importing a module script failed.',
+    'error loading dynamically imported module: https://digitalcarat.io/assets/A.js',
+    'Unable to preload CSS for /assets/GemDetailPage-abc.css',
+  ])('recognises the wording of every browser: %s', async (message) => {
+    void loadChunk(() => Promise.reject(new TypeError(message)));
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+  });
+
+  it('does not reload twice in a row, so a persistent failure surfaces', async () => {
+    void loadChunk(staleChunk);
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+    // After the reload the app shell loads, then the page inside it fails again.
+    await loadChunk(() => Promise.resolve({ default: () => null }));
+    await expect(loadChunk(staleChunk)).rejects.toThrow(/failed to fetch/i);
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('reloads again for a later deploy in the same tab', async () => {
+    sessionStorage.setItem('dc:chunk-reload', String(Date.now() - 61_000));
+    void loadChunk(staleChunk);
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+  });
+
+  it('never reloads by itself when it cannot remember having done so', async () => {
+    const blocked = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('blocked', 'SecurityError');
+    });
     await expect(loadChunk(staleChunk)).rejects.toThrow(/failed to fetch/i);
     expect(reload).not.toHaveBeenCalled();
+    blocked.mockRestore();
   });
 
   it('rethrows a real module error rather than looping on it', async () => {
@@ -40,11 +68,5 @@ describe('loadChunk', () => {
     const broken = () => Promise.reject(new SyntaxError('Unexpected token'));
     await expect(loadChunk(broken)).rejects.toThrow(SyntaxError);
     expect(reload).not.toHaveBeenCalled();
-  });
-
-  it('clears the flag after a successful load', async () => {
-    sessionStorage.setItem('dc:chunk-reload', '1');
-    await loadChunk(() => Promise.resolve({ default: () => null }));
-    expect(sessionStorage.getItem('dc:chunk-reload')).toBeNull();
   });
 });
