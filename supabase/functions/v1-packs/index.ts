@@ -111,7 +111,7 @@ async function poolViews(admin: Admin, deploymentId: string, chainId: number) {
     pack_number: number;
     code_hash: string;
   }>;
-  const poolOfPack = new Map(packs.map((pack) => [pack.id, pack.pack_pool_id]));
+  const packById = new Map(packs.map((pack) => [pack.id, pack]));
 
   const { data: claimRows, error: claimError } = await admin
     .from('promo_claims')
@@ -129,7 +129,8 @@ async function poolViews(admin: Admin, deploymentId: string, chainId: number) {
       created_at: string;
     }>
   ).map((claim) => ({
-    poolId: poolOfPack.get(claim.campaign_id) ?? '',
+    poolId: packById.get(claim.campaign_id)?.pack_pool_id ?? '',
+    packNumber: packById.get(claim.campaign_id)?.pack_number ?? 0,
     tokenId: String(claim.token_id),
     email: claim.email,
     wallet: claim.wallet,
@@ -158,6 +159,10 @@ async function poolViews(admin: Admin, deploymentId: string, chainId: number) {
       })),
       packs: pool.token_ids.length,
       opened: openedAt.size,
+      openedPacks: claims
+        .filter((claim) => claim.poolId === pool.id)
+        .map((claim) => claim.packNumber)
+        .sort((a, b) => a - b),
       createdAt: pool.created_at,
       cancelledAt: pool.cancelled_at,
       cancelReason: pool.cancel_reason,

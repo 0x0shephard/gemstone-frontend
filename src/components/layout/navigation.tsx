@@ -41,6 +41,17 @@ export const navigationGroups: Array<{ label: string; items: NavItem[] }> = [
         ),
       },
       {
+        label: 'Discovery Packs',
+        shortLabel: 'Packs',
+        to: '/packs',
+        icon: (
+          <Icon>
+            <path d="M6 3h12v18H6zM6 7h12" />
+            <path d="m9.5 12 1-1.5h3l1 1.5-2.5 3.5L9.5 12Z" />
+          </Icon>
+        ),
+      },
+      {
         label: 'Gemstone Auctions',
         shortLabel: 'Auctions',
         to: '/auctions',
@@ -196,15 +207,19 @@ export const tokenBidsItem: NavItem = {
   ),
 };
 
+// By destination, so adding a menu entry cannot push another out of the dock.
+const itemAt = (to: string) =>
+  navigationGroups.flatMap((group) => group.items).find((item) => item.to === to)!;
+
 export const primaryMobileItems = [
-  navigationGroups[0].items[0],
-  navigationGroups[0].items[1],
+  itemAt('/marketplace'),
+  itemAt('/auctions'),
   tokenBidsItem,
-  navigationGroups[1].items[2],
+  itemAt('/profile'),
 ];
 
 export function groupForPath(pathname: string): string {
-  if (pathname.startsWith('/gem/')) return 'Discover';
+  if (pathname.startsWith('/gem/') || pathname.startsWith('/packs/')) return 'Discover';
   if (
     [
       '/gemlab',

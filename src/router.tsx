@@ -90,7 +90,7 @@ export const router = createBrowserRouter([
           { path: '/gift/:code', element: route(<GiftClaimPage />) },
           // Where a promotional QR code points (/claim?code=FIRST100). Public, like /gift.
           { path: '/claim', element: route(<PromoClaimPage />) },
-          // Discovery packs: unlisted on purpose while packs are not on sale.
+          // Discovery packs: shown to everyone, but opened only with a card's code.
           { path: '/packs', element: route(<PacksPage />) },
           { path: '/packs/:poolId', element: route(<PacksPage />) },
           // Canva's registered redirect URI. One fixed path, since Canva matches

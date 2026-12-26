@@ -10,6 +10,7 @@ import { useAuth } from '@/providers/AuthProvider';
 
 const LINKS = [
   { label: 'Marketplace', to: '/marketplace' },
+  { label: 'Packs', to: '/packs' },
   { label: 'Auctions', to: '/auctions' },
   { label: 'Swaps', to: '/swaps' },
   { label: 'Redeem', to: '/redeem' },
@@ -32,7 +33,7 @@ export function TopNav() {
         <Link to="/" aria-label="Digital Carat home">
           <BrandMark size={19} />
         </Link>
-        <div className="hidden items-center gap-1 rounded-[4px] border border-line/[0.065] bg-line/[0.02] p-1 md:flex">
+        <div className="hidden items-center gap-1 rounded-[4px] border border-line/[0.065] bg-line/[0.02] p-1 lg:flex">
           {LINKS.map((l) => (
             <Link
               key={l.to}
@@ -64,7 +65,7 @@ export function TopNav() {
           <button
             type="button"
             onClick={() => setOpen((value) => !value)}
-            className="flex h-10 w-10 items-center justify-center rounded-[4px] border border-line/[0.1] text-ink md:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-[4px] border border-line/[0.1] text-ink lg:hidden"
             aria-label="Open navigation"
             aria-expanded={open}
           >
@@ -86,7 +87,7 @@ export function TopNav() {
         </div>
       </nav>
       {open && (
-        <div className="animate-dcfade border-t border-line/[0.065] bg-sidebar px-4 py-3 md:hidden">
+        <div className="animate-dcfade border-t border-line/[0.065] bg-sidebar px-4 py-3 lg:hidden">
           <nav className="grid grid-cols-2 gap-2">
             {LINKS.map((link) => (
               <Link

@@ -32,6 +32,17 @@ describe('MobileDock', () => {
     ).toBe(document.body);
   });
 
+  it('keeps its four destinations when the menu grows', () => {
+    dockAt('/marketplace');
+    const dock = screen.getByRole('navigation', { name: 'Primary mobile navigation' });
+    expect([...dock.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual([
+      '/marketplace',
+      '/auctions',
+      '/profile?tab=offers',
+      '/profile',
+    ]);
+  });
+
   it('highlights Portfolio on /profile with no tab', () => {
     const { active } = dockAt('/profile');
     expect(active(/portfolio/i)).toBe(true);

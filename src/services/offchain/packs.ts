@@ -11,6 +11,8 @@ export interface PackPool {
   stones: Array<{ tokenId: string; gemId: string; opened: boolean; openedAt: string | null }>;
   packs: number;
   opened: number;
+  /** Numbers of the packs already opened. Missing from an older server. */
+  openedPacks?: number[];
   createdAt: string;
   cancelledAt: string | null;
   cancelReason: string | null;
